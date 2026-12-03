@@ -179,15 +179,15 @@
 
     const bars = top.map((d, i) => {
       const y = i * rowH + 6;
-      const bw = Math.max(4, Math.round((d.implied / maxV) * 320));
-      const label = d.cat.length > 22 ? `${d.cat.slice(0, 21)}…` : d.cat;
+      const bw = Math.max(4, Math.round((d.implied / maxV) * 304));
+      const label = d.cat.length > 17 ? `${d.cat.slice(0, 16)}…` : d.cat;
       return `
         <g transform="translate(0,${y})">
           <text x="0" y="15" font-size="11.5" font-weight="600" fill="#111827">${esc(label)}</text>
-          <text x="158" y="15" font-size="10.5" fill="#6b7280" text-anchor="end">${d.count} prot.</text>
-          <rect x="168" y="4" width="320" height="14" rx="2" fill="#efeae0"/>
-          <rect x="168" y="4" width="${bw}" height="14" rx="2" fill="${i === 0 ? '#0f1722' : '#0d6e5d'}"/>
-          <text x="496" y="15" font-size="11" font-family="ui-monospace,monospace" font-weight="700" fill="#111827">${fmtUsd(d.implied)}</text>
+          <text x="172" y="15" font-size="10.5" fill="#6b7280" text-anchor="end">${d.count} prot.</text>
+          <rect x="180" y="4" width="304" height="14" rx="2" fill="#efeae0"/>
+          <rect x="180" y="4" width="${bw}" height="14" rx="2" fill="${i === 0 ? '#0f1722' : '#0d6e5d'}"/>
+          <text x="492" y="15" font-size="11" font-family="ui-monospace,monospace" font-weight="700" fill="#111827">${fmtUsd(d.implied)}</text>
           <text x="638" y="15" font-size="10.5" font-family="ui-monospace,monospace" fill="#6b7280" text-anchor="end">${d.mult.toFixed(2)}x (n=${d.peers})</text>
         </g>
       `;
@@ -300,10 +300,10 @@
     renderDetail();
   }
 
-  function renderRangeSvg(v) {
-    const hi = Math.max(v.bull_value_usd, 1);
+  function renderRangeSvg(implied, v) {
+    const hi = Math.max(v.bull_value_usd, implied, 1);
     const pBear = Math.round((v.bear_value_usd / hi) * 320);
-    const pBase = Math.round((v.implied_value_usd / hi) * 320);
+    const pBase = Math.round((implied / hi) * 320);
     return `
       <svg viewBox="0 0 360 44" role="img" aria-label="Bear to Bull valuation band">
         <rect x="20" y="16" width="320" height="8" rx="4" fill="#ece7db"/>
@@ -312,7 +312,7 @@
         <circle cx="${20 + pBase}" cy="20" r="6" fill="#0d6e5d"/>
         <circle cx="340" cy="20" r="4" fill="#0f1722"/>
         <text x="20" y="11" font-size="9.5" font-family="ui-monospace,monospace" fill="#6b7280">Bear P25 ${fmtUsd(v.bear_value_usd)}</text>
-        <text x="180" y="39" font-size="10" font-family="ui-monospace,monospace" font-weight="700" fill="#0d6e5d" text-anchor="middle">Base P50 ${fmtUsd(v.implied_value_usd)}</text>
+        <text x="${clamp(20 + pBase, 72, 288)}" y="39" font-size="10" font-family="ui-monospace,monospace" font-weight="700" fill="#0d6e5d" text-anchor="middle">Base P50 ${fmtUsd(implied)}</text>
         <text x="340" y="11" font-size="9.5" font-family="ui-monospace,monospace" fill="#111827" text-anchor="end">Bull P75 ${fmtUsd(v.bull_value_usd)}</text>
       </svg>
     `;
@@ -326,7 +326,7 @@
     }
     const v = r.valuation;
     const cb = RAW.category_benchmarks[r.category];
-    const peers = cb?.top_peers ?? [];
+    const peers = (cb?.top_peers ?? []).slice(0, 3);
     const fs = r.farm_summary;
 
     const peersHtml = peers.length > 0
@@ -369,7 +369,7 @@
       </div>
 
       <div class="section-label"><span>Valuation Band &amp; Factor Decomposition</span><span class="tag-mono">${v.effective_mult.toFixed(2)}x TVL</span></div>
-      <div class="svg-host">${renderRangeSvg(v)}</div>
+      <div class="svg-host">${renderRangeSvg(r.implied_value_usd, v)}</div>
       <div class="factors-grid">
         <div class="factor-cell"><div class="fl">Cat Bayes</div><div class="fv">${v.category_mult.toFixed(2)}x</div></div>
         <div class="factor-cell"><div class="fl">Scale</div><div class="fv">${v.scale_mult.toFixed(2)}x</div></div>
