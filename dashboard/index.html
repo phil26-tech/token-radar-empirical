@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Token Launch Radar — Empirical Peer-Calibrated Pre-Token Valuation &amp; Farm Desk</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-block">
+        <div class="eyebrow">DEFI PRE-TOKEN INTELLIGENCE · SEALED SNAPSHOT</div>
+        <h1>Token Launch Radar</h1>
+        <p class="subtitle" id="meta-line">Loading snapshot metadata…</p>
+      </div>
+      <div class="masthead-badges">
+        <div class="badge-pill" id="badge-peers">Peer-Calibrated</div>
+        <div class="badge-pill badge-emerald" id="badge-watchlist">Watchlist 40/40</div>
+        <button class="btn-sandbox" id="toggle-sandbox" type="button">Model Sandbox</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="kpi-grid" id="kpi-grid" aria-label="Summary metrics"></section>
+
+    <section class="analytics-strip" id="analytics-strip">
+      <article class="panel chart-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Category Valuation &amp; Empirical Multiples</h2>
+            <p class="panel-sub">Top pre-token categories ranked by aggregate implied launch value, annotated with Empirical Bayes MCAP/TVL multiple and live peer count.</p>
+          </div>
+          <span class="tag-mono" id="chart-caption">Base P50</span>
+        </div>
+        <div id="category-chart" class="svg-host"></div>
+      </article>
+
+      <article class="panel model-panel" id="model-panel">
+        <div class="panel-head">
+          <div>
+            <h2>Valuation Model &amp; Live Sandbox</h2>
+            <p class="panel-sub">Zero hardcoded protocol names. Every rank follows from snapshot TVL, live peer MCAP/TVL, 7d growth, age, and chains.</p>
+          </div>
+          <button class="btn-reset-sm" id="reset-model" type="button">Reset</button>
+        </div>
+        <div class="formula-box">
+          <code>Implied = TVL × CatMult<sub>Bayes</sub>(n, k) × Scale × Momentum × Maturity × Chain</code>
+        </div>
+        <div class="sliders-grid">
+          <label class="slider-row">
+            <span>Bayes Prior Weight (k) <strong id="val-k">5</strong></span>
+            <input id="sl-k" type="range" min="1" max="15" step="1" value="5">
+          </label>
+          <label class="slider-row">
+            <span>7d Momentum Weight <strong id="val-mom">0.28</strong></span>
+            <input id="sl-mom" type="range" min="0" max="0.60" step="0.02" value="0.28">
+          </label>
+          <label class="slider-row">
+            <span>Maturity Floor <strong id="val-mat">0.65</strong></span>
+            <input id="sl-mat" type="range" min="0.40" max="0.95" step="0.05" value="0.65">
+          </label>
+          <label class="slider-row">
+            <span>Community Airdrop Pool <strong id="val-air">7%</strong></span>
+            <input id="sl-air" type="range" min="3" max="15" step="1" value="7">
+          </label>
+        </div>
+        <div class="model-footnote" id="model-footnote"></div>
+      </article>
+    </section>
+
+    <section class="toolbar panel" aria-label="Filters and view controls">
+      <div class="scope-tabs" id="scope-tabs" role="tablist">
+        <button class="tab active" data-scope="all" type="button">All Pre-Token <span class="tab-n" id="cnt-all">0</span></button>
+        <button class="tab" data-scope="watchlist" type="button">Watchlist Floor <span class="tab-n" id="cnt-wl">0</span></button>
+        <button class="tab" data-scope="early" type="button">Early Radar &lt;$50M <span class="tab-n" id="cnt-early">0</span></button>
+        <button class="tab" data-scope="momentum" type="button">Inflow Surge &gt;+5% <span class="tab-n" id="cnt-mom">0</span></button>
+        <button class="tab tab-live" data-scope="live" type="button">Live-Token Peer Comps <span class="tab-n" id="cnt-live">0</span></button>
+      </div>
+      <div class="filter-controls">
+        <input id="search-input" class="input-search" type="search" placeholder="Filter by protocol, slug, category, or chain…">
+        <select id="cat-select" class="select-ctrl"><option value="">All Categories</option></select>
+        <select id="chain-select" class="select-ctrl"><option value="">All Chains</option></select>
+        <select id="sort-select" class="select-ctrl">
+          <option value="rank">Sort: Implied Value (Rank)</option>
+          <option value="tvl">Sort: TVL (High → Low)</option>
+          <option value="mult">Sort: Effective Multiple</option>
+          <option value="yield">Sort: Est. Airdrop / $1k TVL</option>
+          <option value="change">Sort: 7d TVL Growth</option>
+          <option value="age">Sort: Operating Age</option>
+        </select>
+        <button id="clear-filters" class="btn-clear" type="button">Clear</button>
+      </div>
+      <div class="filter-status" id="filter-status"></div>
+    </section>
+
+    <section class="workbench" id="workbench">
+      <div class="panel table-panel">
+        <div class="table-wrap">
+          <table class="board-table" id="board-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="panel detail-panel" id="detail-panel" aria-label="Protocol detail inspector"></aside>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Offline deterministic radar generated from sealed DefiLlama snapshot. Pre-token status reflects index records only; implied valuations are model claims, not token launch guarantees.</span>
+  </footer>
+
+  <script src="../data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
